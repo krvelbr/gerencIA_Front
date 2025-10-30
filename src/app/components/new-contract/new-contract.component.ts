@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ContratoService } from '../../services/contrato-service';
 import { Contract } from '../../models/contract.model';
 import { ContractFormService } from '../../services/contract-form.service';
+import { concatMap, from, map, of, switchMap, tap, toArray } from 'rxjs';
 import { NgxMaskPipe } from 'ngx-mask';
 
 @Component({
@@ -83,22 +84,82 @@ export class NewContractComponent {
       return;
     }
 
-    const newId = `contract-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-
-    const newContract: Contract = {
-      id: newId,
-      title: this.title(),
-      margin: this.margin(),
-      dueDate: this.dueDate(),
-      stefaniniManagers: this.stefaniniManagers(),
-      clientManagers: this.clientManagers(),
-      files: this.files().map(f => f.name),
+    const contractData = {
+      name: this.title(),
+      description: "Descricao do contrato pode deixar esse texto fixo",
+      status: 1,
+      index_id: 2
     };
 
-    this.contractService.create('contracts', newContract).subscribe();
+    // Inicia a sequência de chamadas
+    this.contractService.createContract(contractData).pipe(
+      // Etapa 2: Usar o ID do contrato criado para adicionar os atributos
+      concatMap((response: any) => {
+        const contractId = response.id;
+        console.log('Contrato criado com ID:', contractId);
 
-    alert('Contrato salvo com sucesso!');
-    this.formService.resetForm(); // Limpa o serviço após salvar.
-    this.router.navigate(['/app/contract', newId]);
+        const attributes: { key: string; value: string }[] = [];
+        attributes.push({ key: 'titulo', value: this.title() });
+        if (this.margin() !== null) {
+          attributes.push({ key: 'margem', value: `${this.margin()}%` });
+        }
+        attributes.push({ key: 'vencimento', value: this.dueDate() });
+
+        // Adiciona atributos dos gestores Stefanini
+        this.stefaniniManagers().forEach((manager, index) => {
+          const suffix = index > 0 ? `_${index + 1}` : '';
+          attributes.push({ key: `gestor_stefanini_nome${suffix}`, value: manager.name });
+          attributes.push({ key: `gestor_stefanini_celula${suffix}`, value: manager.cell });
+          attributes.push({ key: `gestor_stefanini_email${suffix}`, value: manager.email });
+          attributes.push({ key: `gestor_stefanini_contato${suffix}`, value: manager.phone });
+          attributes.push({ key: `gestor_stefanini_dono${suffix}`, value: String(manager.isOwner) });
+        });
+
+        // Adiciona atributos dos gestores do Cliente
+        this.clientManagers().forEach((manager, index) => {
+          const suffix = index > 0 ? `_${index + 1}` : '';
+          attributes.push({ key: `gestor_cliente_nome${suffix}`, value: manager.name });
+          attributes.push({ key: `gestor_cliente_email${suffix}`, value: manager.email });
+          attributes.push({ key: `gestor_cliente_contato${suffix}`, value: manager.phone });
+          attributes.push({ key: `temperamento${suffix}`, value: manager.temperament });
+          attributes.push({ key: `gestor_cliente_dono${suffix}`, value: String(manager.isOwner) });
+        });
+
+        return this.contractService.addContractAttributes(contractId, attributes).pipe(
+          // Passa o ID do contrato para a próxima etapa
+          map(() => contractId) 
+        );
+      }),
+      // Etapa 3: Fazer o upload dos arquivos
+      concatMap((contractId: number) => {
+        console.log('Atributos adicionados. Fazendo upload de arquivos para o contrato ID:', contractId);
+        const filesToUpload = this.files();
+        
+        // Converte a lista de arquivos em um Observable que emite um por um
+        return from(filesToUpload).pipe(
+          // Para cada arquivo, chama a API de upload
+          concatMap((file, index) => {
+            const description = index === 0 ? 'Contrato' : 'Aditivos';
+            // Usando o ID do índice (2) fixo para o upload, conforme solicitado
+            return this.contractService.uploadContractFile(2, 1, file, description);
+          }),
+          toArray(), // Espera todos os uploads terminarem
+          map(() => contractId) // Passa o ID do contrato para a finalização
+        );
+      })
+    ).subscribe({
+      next: (contractId) => {
+        console.log('Todos os arquivos foram enviados com sucesso.');
+        alert('Contrato salvo com sucesso!');
+        // Atualiza a lista de contratos na sidebar
+        this.contractService.getAllContrato();
+        this.formService.resetForm();
+        this.router.navigate(['/app/contract', contractId]);
+      },
+      error: (err) => {
+        console.error('Ocorreu um erro ao salvar o contrato:', err);
+        alert('Falha ao salvar o contrato. Verifique o console para mais detalhes.');
+      }
+    });
   }
 }

@@ -203,6 +203,27 @@ export class ContratoService extends CrudHttpClientService<Contrato>{
       return this.currentFileDetails;
   }
 
+  createContract(contractData: { name: string; description: string; status: number; index_id: number }): Observable<any> {
+    const url = `${ContratoService.getBaseUrl()}/api/v1/contracts/`;
+    return this.httpClient.post(url, contractData);
+  }
+
+  addContractAttributes(contractId: number, attributes: { key: string; value: string }[]): Observable<any> {
+    const url = `${ContratoService.getBaseUrl()}/api/v1/contracts/${contractId}/attributes/`;
+    return this.httpClient.post(url, { attributes });
+  }
+
+  uploadContractFile(contractId: number, version: number, file: File, description: string): Observable<any> {
+    // Nota: A API especificada é /contracts/{contract_id}/upload/{version}.
+    // O ID do índice (2) parece ser o parâmetro correto para esta URL específica.
+    const url = `${ContratoService.getBaseUrl()}/api/v1/contracts/${contractId}/upload/${version}`;
+    const formData: FormData = new FormData();
+    formData.append('file', file, file.name);
+    formData.append('description', description);
+
+    return this.httpClient.post(url, formData);
+  }
+
   uploadFiles(id: number, version: number, file: File): Observable<any>  {
     const url = `${ContratoService.getBaseUrl()}/${id}/upload/${version}`;
 
