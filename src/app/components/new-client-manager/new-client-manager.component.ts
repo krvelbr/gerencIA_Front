@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ContractFormService } from '../../services/contract-form.service'; // Caminho já estava correto
+import { NgxMaskDirective } from 'ngx-mask';
 
 @Component({
   selector: 'app-new-client-manager',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NgxMaskDirective],
   templateUrl: './new-client-manager.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,41 +1,110 @@
-<div class="max-w-4xl mx-auto">
-  <h1 class="text-3xl font-bold text-gray-800 mb-8 border-b pb-4">Novo Gestor do Cliente</h1>
+<div class="p-8">
+  <h2 class="text-2xl font-bold text-gray-800 mb-6">Novo Gestor do Cliente</h2>
 
-  <form #managerForm="ngForm" (ngSubmit)="save(managerForm)" class="space-y-6">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-       <div>
-        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nome Gestor Cliente</label>
-        <input type="text" id="name" name="name" ngModel required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange">
+  <form #managerForm="ngForm" (ngSubmit)="save(managerForm)">
+    <!-- Grid de 2 colunas para os campos -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 mb-6">
+      <!-- Coluna Esquerda -->
+      <div class="space-y-6">
+        <!-- Campo Nome -->
+        <div>
+          <label for="name" class="block text-sm font-medium text-gray-700"
+            >Nome Gestor Cliente <span class="text-red-500">*</span></label
+          >
+          <input
+            type="text"
+            id="name"
+            name="name"
+            ngModel
+            required
+            class="w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange"
+          />
+        </div>
+        <!-- Campo Telefone com Máscara -->
+        <div>
+          <label for="phone" class="block text-sm font-medium text-gray-700"
+            >Telefone/Whatsapp <span class="text-red-500">*</span></label
+          >
+          <input
+            type="text"
+            id="phone"
+            name="phone"
+            ngModel
+            required
+            mask="(00) 0000-0000||(00) 0 0000-0000"
+            class="w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange"
+          />
+        </div>
       </div>
-       <div>
-        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-        <input type="email" id="email" name="email" ngModel required email class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange">
-      </div>
-      <div>
-        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Telefone/Whatsapp</label>
-        <input type="tel" id="phone" name="phone" ngModel required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange">
-      </div>
-      <div>
-        <label for="temperament" class="block text-sm font-medium text-gray-700 mb-1">Temperamento</label>
-        <select id="temperament" name="temperament" ngModel required class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange">
-          <option value="" disabled selected>Selecione...</option>
-          <option>Tranquilo</option>
-          <option>Moderado</option>
-          <option>Agitado</option>
-          <option>Fácil</option>
-        </select>
-      </div>
-      <div class="flex items-center">
-        <input id="isOwner" name="isOwner" type="checkbox" ngModel class="h-4 w-4 text-brand-blue border-gray-300 rounded focus:ring-brand-orange">
-        <label for="isOwner" class="ml-2 block text-sm text-gray-900">Dono/Responsável pelo contrato</label>
+
+      <!-- Coluna Direita -->
+      <div class="space-y-6">
+        <!-- Campo Email -->
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700"
+            >Email <span class="text-red-500">*</span></label
+          >
+          <input
+            type="email"
+            id="email"
+            name="email"
+            ngModel
+            required
+            email
+            class="w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange"
+          />
+        </div>
+        <!-- Campo Temperamento -->
+        <div>
+          <label
+            for="temperament"
+            class="block text-sm font-medium text-gray-700"
+            >Temperamento</label
+          >
+          <select
+            id="temperament"
+            name="temperament"
+            ngModel
+            class="w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange"
+          >
+            <option [ngValue]="null" disabled>Selecione...</option>
+            <option value="Tranquilo">Tranquilo</option>
+            <option value="Moderado">Moderado</option>
+            <option value="Agitado">Agitado</option>
+            <option value="Fácil">Fácil</option>
+          </select>
+        </div>
       </div>
     </div>
 
-    <div class="flex justify-end gap-4 pt-6">
-      <button (click)="cancel()" type="button" class="bg-gray-200 text-gray-700 font-semibold py-2 px-6 rounded-lg hover:bg-gray-300">
+    <!-- Checkbox Dono do Contrato -->
+    <div class="flex items-center mb-8">
+      <input
+        type="checkbox"
+        id="isOwner"
+        name="isOwner"
+        ngModel
+        class="w-4 h-4 text-brand-orange border-gray-300 rounded focus:ring-brand-orange"
+      />
+      <label for="isOwner" class="ml-2 block text-sm text-gray-900"
+        >Dono/Responsável pelo contrato</label
+      >
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="flex justify-end gap-4">
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-8 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300"
+      >
         Cancelar
       </button>
-      <button type="submit" [disabled]="managerForm.invalid" class="bg-brand-blue text-white font-semibold py-2 px-6 rounded-lg hover:bg-opacity-90 disabled:bg-gray-400">
+      <button
+        type="submit"
+        [disabled]="!managerForm.valid"
+        class="px-8 py-2 bg-gray-400 text-white rounded-md hover:bg-gray-500 disabled:bg-gray-300"
+      >
         Salvar
       </button>
     </div>
