@@ -48,12 +48,9 @@ export class SidebarComponent {
    onContractClick(contract: any) {
     this.contratoService.atualizaIdContratoSelecionado(contract.id);
     console.log('Contrato clicado:', contract);
+    // Busca os atributos e os arquivos do contrato selecionado
     this.contratoAttributes = this.contratoService.getAttributesContratoById(contract.id);
-    //const teste = this.contratoService.getAttributesContratoById(contract.id);
-   
-    //chama getArquivosByContrato
-    const nomeArquivo = this.contratoService.getArquivosByContrato(contract.id);
-    console.log('Nome Arquivo:', nomeArquivo);
+    this.contratoService.getArquivosByContrato(contract.id);
 
     this.router.navigate(['/app/contract', contract.id]);
   }

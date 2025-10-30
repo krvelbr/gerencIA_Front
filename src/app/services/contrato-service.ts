@@ -1,9 +1,20 @@
-import { Injectable, signal, Signal, WritableSignal } from '@angular/core';
+import { Injectable, signal, Signal, computed } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { CrudHttpClientService } from './crud-http-client.service';
 import { Contrato } from '../models/contrato.model'; // Caminho corrigido para o modelo Contrato
+
+export interface ContractDetails {
+  title: string;
+  margin: string;
+  dueDate: string;
+  manager: string; // Nome do gestor do cliente
+  contact: string; // Contato do gestor do cliente
+  temperament: string;
+  file: string;
+  // Adicione outros campos conforme necessário
+}
 
 @Injectable({
   providedIn: 'root'
@@ -26,6 +37,31 @@ export class ContratoService extends CrudHttpClientService<Contrato>{
   contractAttributes$ = this.contractAttributesSubject.asObservable();
   //contractAttributes = signal<any | null>(null); 
   contractAttributes = signal<any[] | null>(null);
+  
+  contractDetailsForChat: Signal<ContractDetails | null> = computed(() => {
+    const attributes = this.contractAttributes();
+    if (!attributes) {
+      return null;
+    }
+
+    const findValue = (key: string) => attributes.find(attr => attr.key === key)?.value || '';
+
+    // Lógica para encontrar o gestor do cliente que é o dono
+    const clientManagers = attributes.filter(attr => attr.key.startsWith('gestor_cliente_'));
+    const ownerManagerName = findValue('gestor_cliente_nome'); // Simplificação: assumindo que o primeiro é o dono se a lógica for mais complexa
+    const ownerManagerEmail = findValue('gestor_cliente_email');
+    const ownerManagerPhone = findValue('gestor_cliente_contato');
+
+    return {
+      title: findValue('titulo'),
+      margin: findValue('margem'),
+      dueDate: findValue('vencimento'),
+      manager: ownerManagerName,
+      contact: `${ownerManagerEmail} - ${ownerManagerPhone}`,
+      temperament: findValue('temperamento'),
+      file: this.currentFileDetails()?.[0]?.name || '' // Pega o nome do primeiro arquivo
+    };
+  });
 
   fileDetailsSubject = new BehaviorSubject<any | null>(null);
   fileDetails$ = this.fileDetailsSubject.asObservable();
@@ -70,7 +106,7 @@ export class ContratoService extends CrudHttpClientService<Contrato>{
   }
 
   getAttributesContratoById(id: number): Signal<any[]> {
-     console.log(`${ContratoService.getBaseUrl()}'/api/v1/contracts/${id}/attributes/`);
+     console.log(`${ContratoService.getBaseUrl()}/api/v1/contracts/${id}/attributes/`);
     this.httpClient.get<any[]>(`${ContratoService.getBaseUrl()}/api/v1/contracts/${id}/attributes/`)
       .subscribe({
         next: (data) => {
@@ -125,7 +161,7 @@ export class ContratoService extends CrudHttpClientService<Contrato>{
   }
 
   getContratoAttributesById(id: number): Signal<any> {
-    this.httpClient.get<any>(`${ContratoService.getBaseUrl()}'/api/v1/contracts/${id}/attributes/`)
+    this.httpClient.get<any>(`${ContratoService.getBaseUrl()}/api/v1/contracts/${id}/attributes/`)
       .pipe(
         tap(data => {
           this.contractAttributesSubject.next(data);
@@ -193,7 +229,7 @@ export class ContratoService extends CrudHttpClientService<Contrato>{
   }
 
   getDetailsContrato(id: number): Observable<any[]> {
-    return this.httpClient.get<any[]>(`${ContratoService.getBaseUrl()}'/api/v1/contracts/${id}/attributes/`);
+    return this.httpClient.get<any[]>(`${ContratoService.getBaseUrl()}/api/v1/contracts/${id}/attributes/`);
   }
 
 }
