@@ -31,7 +31,7 @@ export class NewContractComponent {
   addStefaniniManager(): void {
     // A navegação para adicionar gestor preservará o estado no formService.
     console.log('Navegando para adicionar gestor Stefanini...');
-    // this.router.navigate(['/app/add-stefanini-manager']);
+    this.router.navigate(['/app/new-stefanini-manager']);
   }
 
   removeStefaniniManager(email: string): void {
@@ -47,7 +47,7 @@ export class NewContractComponent {
   addClientManager(): void {
     // A navegação para adicionar gestor preservará o estado no formService.
     console.log('Navegando para adicionar gestor do cliente...');
-    // this.router.navigate(['/app/add-client-manager']);
+    this.router.navigate(['/app/new-client-manager']);
   }
 
   removeClientManager(email: string): void {
