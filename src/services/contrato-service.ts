@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { CrudHttpClientService } from './crud-http-client.service';
-import { Contrato } from '../components/moldelos/contrato';
+import { Contrato } from '../components/modelos/contrato';
 
 @Injectable({
   providedIn: 'root'
