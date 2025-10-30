@@ -1,0 +1,258 @@
+<form
+  #contractForm="ngForm"
+  (ngSubmit)="save(contractForm)"
+  class="p-6 bg-white rounded-lg shadow-md"
+>
+  <div class="flex flex-col md:flex-row md:items-end gap-4 mb-6">
+    <div class="flex-grow">
+      <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
+        Título do Contrato <span class="text-red-500">*</span>
+      </label>
+      <!--
+        A mágica acontece aqui:
+        [ngModel]="title()" lê o valor do signal.
+        (ngModelChange)="title.set($event)" atualiza o signal quando o usuário digita.
+      -->
+      <input
+        type="text"
+        id="title"
+        name="title"
+        [ngModel]="title()"
+        (ngModelChange)="title.set($event)"
+        required
+        class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange"
+      />
+    </div>
+    <div class="md:w-24 flex-shrink-0">
+      <label for="margin" class="block text-sm font-medium text-gray-700 mb-1"
+        >Margem</label
+      >
+      <div class="relative">
+        <!-- O mesmo padrão é aplicado para a margem -->
+        <input
+          type="number"
+          id="margin"
+          name="margin"
+          [ngModel]="margin()"
+          (ngModelChange)="margin.set($event)"
+          class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange pr-6"
+        />
+        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+          >%</span
+        >
+      </div>
+    </div>
+    <div class="md:w-44 flex-shrink-0">
+      <label for="dueDate" class="block text-sm font-medium text-gray-700 mb-1"
+        >Vencimento</label
+      >
+      <input
+        type="date"
+        id="dueDate"
+        name="dueDate"
+        [ngModel]="dueDate()"
+        (ngModelChange)="dueDate.set($event)"
+        class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-brand-orange focus:border-brand-orange"
+      />
+    </div>
+  </div>
+
+  <!-- O restante do seu formulário (gestores, arquivos, etc.) continua aqui... -->
+  <!-- Seções de Gestores -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <!-- Gestores Stefanini -->
+    <div>
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="text-lg font-semibold text-gray-800">
+          Gestores do Contrato - Stefanini
+        </h3>
+        <button
+          type="button"
+          (click)="addStefaniniManager()"
+          [disabled]="stefaniniManagers().length >= 5"
+          class="px-3 py-1 bg-brand-blue text-white rounded-md text-sm hover:bg-blue-700 disabled:bg-gray-300"
+        >
+          Adicionar Gestor
+        </button>
+      </div>
+      <ul class="border border-gray-200 rounded-md p-2 min-h-[6rem] bg-gray-50">
+        <li
+          *ngIf="stefaniniManagers().length === 0"
+          class="text-gray-500 text-center py-4"
+        >
+          Nenhum gestor adicionado.
+        </li>
+        <li
+          *ngFor="let manager of stefaniniManagers()"
+          class="flex justify-between items-center p-2 border-b last:border-b-0"
+        >
+          <div>
+            <span class="font-medium">{{ manager.name }}</span>
+            <span
+              *ngIf="manager.isOwner"
+              class="ml-2 text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full"
+              >Dono</span
+            >
+            <p class="text-sm text-gray-600">{{ manager.email }}</p>
+          </div>
+          <button
+            type="button"
+            (click)="removeStefaniniManager(manager.email)"
+            class="text-gray-400 hover:text-red-500"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
+        </li>
+      </ul>
+      <p
+        *ngIf="stefaniniManagers().length >= 5"
+        class="text-sm text-red-500 mt-1"
+      >
+        Limite de 5 gestores atingido.
+      </p>
+    </div>
+
+    <!-- Gestores Cliente -->
+    <div>
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="text-lg font-semibold text-gray-800">
+          Gestores do Contrato - Cliente
+        </h3>
+        <button
+          type="button"
+          (click)="addClientManager()"
+          [disabled]="clientManagers().length >= 5"
+          class="px-3 py-1 bg-brand-blue text-white rounded-md text-sm hover:bg-blue-700 disabled:bg-gray-300"
+        >
+          Adicionar Gestor
+        </button>
+      </div>
+      <ul class="border border-gray-200 rounded-md p-2 min-h-[6rem] bg-gray-50">
+        <li
+          *ngIf="clientManagers().length === 0"
+          class="text-gray-500 text-center py-4"
+        >
+          Nenhum gestor adicionado.
+        </li>
+        <li
+          *ngFor="let manager of clientManagers()"
+          class="flex justify-between items-center p-2 border-b last:border-b-0"
+        >
+          <div>
+            <span class="font-medium">{{ manager.name }}</span>
+            <span
+              *ngIf="manager.isOwner"
+              class="ml-2 text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full"
+              >Dono</span
+            >
+            <p class="text-sm text-gray-600">{{ manager.email }}</p>
+          </div>
+          <button
+            type="button"
+            (click)="removeClientManager(manager.email)"
+            class="text-gray-400 hover:text-red-500"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
+        </li>
+      </ul>
+      <p *ngIf="clientManagers().length >= 5" class="text-sm text-red-500 mt-1">
+        Limite de 5 gestores atingido.
+      </p>
+    </div>
+  </div>
+
+  <!-- Seção de Arquivos -->
+  <div class="mb-6">
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">
+      Contratos e Arquivos <span class="text-red-500">*</span>
+    </h3>
+    <div
+      class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center"
+    >
+      <input
+        type="file"
+        multiple
+        (change)="onFileSelected($event)"
+        #fileUpload
+        class="hidden"
+      />
+      <button
+        type="button"
+        (click)="fileUpload.click()"
+        class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300"
+      >
+        Escolha o arquivo
+      </button>
+      <p class="text-sm text-gray-500 mt-2">
+        Arraste e solte ou clique para fazer upload
+      </p>
+    </div>
+    <ul *ngIf="files().length > 0" class="mt-4 space-y-2">
+      <li
+        *ngFor="let file of files()"
+        class="flex justify-between items-center p-2 bg-gray-100 rounded-md"
+      >
+        <span class="text-sm">{{ file.name }}</span>
+        <button
+          type="button"
+          (click)="removeFile(file.name)"
+          class="text-gray-400 hover:text-red-500"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Botões de Ação -->
+  <div class="flex justify-end gap-4">
+    <button
+      type="button"
+      (click)="cancel()"
+      class="px-6 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+    >
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      [disabled]="!contractForm.valid || files().length === 0"
+      class="px-6 py-2 bg-brand-orange text-white rounded-md hover:bg-orange-600 disabled:bg-gray-300"
+    >
+      Salvar
+    </button>
+  </div>
+</form>

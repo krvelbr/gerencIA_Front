@@ -1,49 +1,132 @@
-import { Injectable, signal } from '@angular/core';
-import { ClientManager, StefaniniManager } from '../models/manager.model';
+import { Injectable, signal, inject, Signal } from '@angular/core';
+import { ContratoService } from './contrato-service';
 
-/**
- * Service to manage the state of the new contract form.
- * It holds the form data temporarily while the user navigates
- * between the new contract screen and the add manager screens.
- */
-@Injectable({
-  providedIn: 'root',
-})
+export interface Contract {
+  id: string;
+  name: string;
+}
+
+export interface StefaniniManager {
+  name: string;
+  email: string;
+  phone: string;
+  cell: string;
+  isOwner: boolean;
+}
+
+export interface ClientManager {
+  name: string;
+  email: string;
+  phone: string;
+  temperament: string;
+  isOwner: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
 export class ContractFormService {
-  // Signals to hold the form state
-  title = signal<string>('');
-  margin = signal<number | null>(null);
-  dueDate = signal<string>(this.getDefaultDueDate());
   stefaniniManagers = signal<StefaniniManager[]>([]);
   clientManagers = signal<ClientManager[]>([]);
-  files = signal<File[]>([]);
+  contracts = signal<Contract[]>([]);
+  contratos!: Signal<any[]>; 
+
+  constructor(private contratoService: ContratoService) {
+    // Pre-populate with mock data to match the screenshot for the demo
+    /* 
+    if (this.contracts().length === 0) {
+        this.contracts.set([
+            { id: 'contrato-abc-1', name: 'Contrato ABC' },
+            { id: 'contrato-xyz-2', name: 'Contrato XYZ' },
+            { id: 'contrato-abc-3', name: 'Contrato ABC' },
+            { id: 'contrato-xyz-4', name: 'Contrato XYZ' },
+        ]);
+  
+  }
+
+    if (this.stefaniniManagers().length === 0) {
+        this.stefaniniManagers.set([
+            { name: 'Gustavo Silva', email: 'gustavo.silva@stefanini.com', phone: '3199999-8888', cell: '386', isOwner: true },
+            { name: 'José Silva', email: 'jospe.silva@stefanini.com', phone: '3199999-8888', cell: '386', isOwner: false }
+        ]);
+    }
+    if (this.clientManagers().length === 0) {
+        this.clientManagers.set([
+            { name: 'Maria da Silva', email: 'maria.silva@cliente.com', phone: '3199999-8888', temperament: 'Fácil', isOwner: true },
+            { name: 'José Silva', email: 'jospe.silva@cliente.com', phone: '3199999-8888', temperament: 'N/A', isOwner: false }
+        ]);
+    }
+    */
+  }
+  
+  addContract(contract: { name: string }): string {
+    const slug = contract.name.toLowerCase().replace(/\s+/g, '-');
+    const newId = `${slug}-${Date.now()}`;
+    const newContract: Contract = { id: newId, name: contract.name };
+
+    this.contracts.update(contracts => [...contracts, newContract]);
+    return newId;
+  }
 
   addStefaniniManager(manager: StefaniniManager) {
-    this.stefaniniManagers.update((managers) => [...managers, manager]);
+    if (this.stefaniniManagers().length >= 5) return;
+    
+    this.stefaniniManagers.update(managers => {
+      let newManagers = [...managers];
+      if (manager.isOwner) {
+        newManagers = newManagers.map(m => ({ ...m, isOwner: false }));
+      }
+      
+      newManagers.push(manager);
+
+      if (newManagers.length > 0 && !newManagers.some(m => m.isOwner)) {
+        newManagers[0].isOwner = true;
+      }
+
+      return newManagers;
+    });
+  }
+
+  removeStefaniniManager(email: string) {
+    this.stefaniniManagers.update(managers => {
+      const remainingManagers = managers.filter(m => m.email !== email);
+      if (remainingManagers.length > 0 && !remainingManagers.some(m => m.isOwner)) {
+          remainingManagers[0].isOwner = true;
+      }
+      return remainingManagers;
+    });
   }
 
   addClientManager(manager: ClientManager) {
-    this.clientManagers.update((managers) => [...managers, manager]);
+    if (this.clientManagers().length >= 5) return;
+    
+    this.clientManagers.update(managers => {
+      let newManagers = [...managers];
+      if (manager.isOwner) {
+        newManagers = newManagers.map(m => ({ ...m, isOwner: false }));
+      }
+
+      newManagers.push(manager);
+      
+      if (newManagers.length > 0 && !newManagers.some(m => m.isOwner)) {
+          newManagers[0].isOwner = true;
+      }
+
+      return newManagers;
+    });
   }
 
-  // Resets all form fields to their initial state.
-  resetForm() {
-    this.title.set('');
-    this.margin.set(null);
-    this.dueDate.set(this.getDefaultDueDate());
+  removeClientManager(email: string) {
+    this.clientManagers.update(managers => {
+      const remainingManagers = managers.filter(m => m.email !== email);
+       if (remainingManagers.length > 0 && !remainingManagers.some(m => m.isOwner)) {
+          remainingManagers[0].isOwner = true;
+      }
+      return remainingManagers;
+    });
+  }
+
+  reset() {
+    // Resets only the managers, not the contract list
     this.stefaniniManagers.set([]);
     this.clientManagers.set([]);
-    this.files.set([]);
-  }
-
-  /**
-   * Calculates the default due date, which is one year from the current date.
-   * @returns The date in 'YYYY-MM-DD' format.
-   */
-  private getDefaultDueDate(): string {
-    const date = new Date();
-    date.setFullYear(date.getFullYear() + 1);
-    // Use toISOString and slice for a cleaner YYYY-MM-DD format.
-    return date.toISOString().slice(0, 10);
   }
 }

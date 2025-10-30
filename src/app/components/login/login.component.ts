@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { LOGO_URL } from '../../assets/logo';
+import { LOGO_URL } from '../../../assets/logo';
 
 @Component({
   selector: 'app-login',

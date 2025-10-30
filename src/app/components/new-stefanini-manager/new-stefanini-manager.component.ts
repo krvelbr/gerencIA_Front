@@ -2,16 +2,16 @@ import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ContractFormService } from '../../services/contract-form.service';
+import { ContractFormService } from '../../services/contract-form.service'; // Caminho já estava correto
 
 @Component({
-  selector: 'app-new-client-manager',
+  selector: 'app-new-stefanini-manager',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './new-client-manager.component.html',
+  templateUrl: './new-stefanini-manager.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NewClientManagerComponent {
+export class NewStefaniniManagerComponent {
   private router = inject(Router);
   private contractFormService = inject(ContractFormService);
 
@@ -20,11 +20,11 @@ export class NewClientManagerComponent {
       return;
     }
     
-    this.contractFormService.addClientManager({
+    this.contractFormService.addStefaniniManager({
         name: form.value.name,
+        cell: form.value.cell,
         email: form.value.email,
         phone: form.value.phone,
-        temperament: form.value.temperament,
         isOwner: !!form.value.isOwner
     });
 

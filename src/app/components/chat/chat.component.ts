@@ -4,8 +4,8 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GeminiService } from '../../services/gemini.service';
-import { ContratoService} from '../../services/contrato-service';
 import { BehaviorSubject } from 'rxjs';
+import { ContratoService } from '../../services/contrato-service'; // Caminho já estava correto
 
 interface Message {
   text: string;
