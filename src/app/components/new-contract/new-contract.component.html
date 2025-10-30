@@ -59,7 +59,7 @@
 
   <!-- O restante do seu formulário (gestores, arquivos, etc.) continua aqui... -->
   <!-- Seções de Gestores -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+  <div class="flex flex-col gap-8 mb-6">
     <!-- Gestores Stefanini -->
     <div>
       <div class="flex justify-between items-center mb-2">
@@ -72,7 +72,7 @@
           [disabled]="stefaniniManagers().length >= 5"
           class="px-3 py-1 bg-brand-blue text-white rounded-md text-sm hover:bg-blue-700 disabled:bg-gray-300"
         >
-          Adicionar Gestor Contrato
+          Adicionar Gestor Stefanini
         </button>
       </div>
       <ul class="border border-gray-200 rounded-md p-2 min-h-[6rem] bg-gray-50">
@@ -86,15 +86,14 @@
           *ngFor="let manager of stefaniniManagers()"
           class="flex justify-between items-center p-2 border-b last:border-b-0"
         >
-          <div>
+          <p class="text-sm text-gray-700">
+            <strong *ngIf="manager.isOwner" class="font-bold">Dono: </strong>
             <span class="font-medium">{{ manager.name }}</span>
-            <span
-              *ngIf="manager.isOwner"
-              class="ml-2 text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full"
-              >Dono</span
-            >
-            <p class="text-sm text-gray-600">{{ manager.email }}</p>
-          </div>
+            <span> - {{ manager.email }}</span>
+            <span *ngIf="manager.cell"> - {{ manager.cell }}</span>
+            <span *ngIf="manager.phone"> - {{ manager.phone }}</span>
+          </p>
+
           <button
             type="button"
             (click)="removeStefaniniManager(manager.email)"
@@ -149,15 +148,16 @@
           *ngFor="let manager of clientManagers()"
           class="flex justify-between items-center p-2 border-b last:border-b-0"
         >
-          <div>
+          <p class="text-sm text-gray-700">
+            <strong *ngIf="manager.isOwner" class="font-bold">Dono: </strong>
             <span class="font-medium">{{ manager.name }}</span>
-            <span
-              *ngIf="manager.isOwner"
-              class="ml-2 text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full"
-              >Dono</span
+            <span> - {{ manager.email }}</span>
+            <span *ngIf="manager.phone"> - {{ manager.phone }}</span>
+            <span *ngIf="manager.temperament">
+              - {{ manager.temperament }}</span
             >
-            <p class="text-sm text-gray-600">{{ manager.email }}</p>
-          </div>
+          </p>
+
           <button
             type="button"
             (click)="removeClientManager(manager.email)"

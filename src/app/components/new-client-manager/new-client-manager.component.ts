@@ -16,6 +16,12 @@ export class NewClientManagerComponent {
   private router = inject(Router);
   private contractFormService = inject(ContractFormService);
 
+  // Verifica se já existe um dono na lista de gestores do Cliente.
+  hasOwner = this.contractFormService.clientManagers().some(m => m.isOwner);
+
+  // Define o valor inicial do checkbox. Se já houver um dono, ele não pode ser marcado.
+  isOwnerChecked = !this.hasOwner;
+
   save(form: NgForm): void {
     if (form.invalid) {
       return;

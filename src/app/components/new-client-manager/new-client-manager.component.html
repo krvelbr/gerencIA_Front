@@ -83,8 +83,9 @@
         type="checkbox"
         id="isOwner"
         name="isOwner"
-        ngModel
-        class="w-4 h-4 text-brand-orange border-gray-300 rounded focus:ring-brand-orange"
+        [ngModel]="isOwnerChecked"
+        [disabled]="hasOwner"
+        class="w-4 h-4 text-brand-orange border-gray-300 rounded focus:ring-brand-orange disabled:bg-gray-200"
       />
       <label for="isOwner" class="ml-2 block text-sm text-gray-900"
         >Dono/Responsável pelo contrato</label
