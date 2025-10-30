@@ -1,0 +1,5 @@
+{
+  "name": "GerêncIA - Controle de Contratos Inteligente",
+  "description": "A smart contract management application with an integrated AI chat for querying document information. This app allows users to manage contracts, upload new ones, and interact with an intelligent assistant to get insights from their documents.",
+  "requestFramePermissions": []
+}
