@@ -90,8 +90,13 @@
             <strong *ngIf="manager.isOwner" class="font-bold">Dono: </strong>
             <span class="font-medium">{{ manager.name }}</span>
             <span> - {{ manager.email }}</span>
-            <span *ngIf="manager.cell"> - {{ manager.cell }}</span>
-            <span *ngIf="manager.phone"> - {{ manager.phone }}</span>
+            <span *ngIf="manager.cell"> - Célula: {{ manager.cell }}</span>
+            <span *ngIf="manager.phone">
+              -
+              {{
+                manager.phone | mask : "(00) 0000-0000||(00) 0 0000-0000"
+              }}</span
+            >
           </p>
 
           <button
@@ -152,7 +157,12 @@
             <strong *ngIf="manager.isOwner" class="font-bold">Dono: </strong>
             <span class="font-medium">{{ manager.name }}</span>
             <span> - {{ manager.email }}</span>
-            <span *ngIf="manager.phone"> - {{ manager.phone }}</span>
+            <span *ngIf="manager.phone">
+              -
+              {{
+                manager.phone | mask : "(00) 0000-0000||(00) 0 0000-0000"
+              }}</span
+            >
             <span *ngIf="manager.temperament">
               - {{ manager.temperament }}</span
             >

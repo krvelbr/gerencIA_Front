@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { ContratoService } from '../../services/contrato-service';
 import { Contract } from '../../models/contract.model';
 import { ContractFormService } from '../../services/contract-form.service';
+import { NgxMaskPipe } from 'ngx-mask';
 
 @Component({
   selector: 'app-new-contract',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NgxMaskPipe],
   templateUrl: './new-contract.component.html',
 })
 export class NewContractComponent {
