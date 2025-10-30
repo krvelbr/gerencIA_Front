@@ -20,7 +20,6 @@ export class SidebarComponent {
   
   logoUrl = signal(LOGO_URL);
   user = signal({ name: 'João' });
-  contracts = this.contractFormService.contracts;
   contratos = this.contratoService.contracts;
 
   idContratoSelecionado: number | null = null;
