@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ContratoService } from '../../services/contrato-service';
-import { Contract } from '../../models/contract.model';
 import { ContractFormService } from '../../services/contract-form.service';
 import { concatMap, from, map, of, switchMap, tap, toArray } from 'rxjs';
 import { NgxMaskPipe } from 'ngx-mask';
@@ -21,6 +20,8 @@ export class NewContractComponent {
   // A propriedade é pública para que o template possa acessá-la.
   public formService = inject(ContractFormService);
 
+  idContratoSelecionado: number | null = null;
+
   // Os dados do formulário (signals) são lidos diretamente do serviço.
   // Não há mais estado local para título, margem, etc.
   title = this.formService.title;
@@ -29,6 +30,13 @@ export class NewContractComponent {
   stefaniniManagers = this.formService.stefaniniManagers;
   clientManagers = this.formService.clientManagers;
   files = this.formService.files;
+
+   ngOnInit() {
+    this.contractService.idContratoSelecionado.subscribe(id => {
+      this.idContratoSelecionado = id;
+      console.log('ID contrato selecionado em NewContractComponent:', id);
+    });
+  }
 
   addStefaniniManager(): void {
     // A navegação para adicionar gestor preservará o estado no formService.
@@ -140,8 +148,7 @@ export class NewContractComponent {
           // Para cada arquivo, chama a API de upload
           concatMap((file, index) => {
             const description = index === 0 ? 'Contrato' : 'Aditivos';
-            // Usando o ID do índice (2) fixo para o upload, conforme solicitado
-            return this.contractService.uploadContractFile(2, 1, file, description);
+            return this.contractService.uploadContractFile(this.idContratoSelecionado, 1, file, description);
           }),
           toArray(), // Espera todos os uploads terminarem
           map(() => contractId) // Passa o ID do contrato para a finalização

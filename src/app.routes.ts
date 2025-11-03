@@ -25,7 +25,7 @@ export const APP_ROUTES: Routes = [
             path: 'new-client-manager',
             loadComponent: () => import('./app/components/new-client-manager/new-client-manager.component').then(c => c.NewClientManagerComponent)
         },
-        { path: '', redirectTo: 'contract/contrato-abc-1', pathMatch: 'full' }
+        { path: '', redirectTo: 'contracts', pathMatch: 'full' }
     ]
   },
   { path: '', redirectTo: '/login', pathMatch: 'full' },

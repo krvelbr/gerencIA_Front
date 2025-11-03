@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal, inject, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { LOGO_URL } from '../../assets/logo';
+import { LOGO_URL } from '../../../../src/assets/logo';
 import { ContractFormService } from '../../services/contract-form.service'; // Caminho corrigido
 import { ContratoService } from '../../services/contrato-service'; // Caminho corrigido
 
@@ -23,7 +23,7 @@ export class SidebarComponent {
   contratos = this.contratoService.contracts;
 
   idContratoSelecionado: number | null = null;
-   contratoAttributes!: Signal<any[]>;
+  contratoAttributes!: Signal<any[]>;
 
   constructor() {
      this.contratoService.getAllContrato();

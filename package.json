@@ -27,5 +27,23 @@
     "@types/node": "^22.14.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
+  },
+  "architect": {
+    "build": {
+      "options": {
+        "outputPath": "dist/seu-projeto",
+        "index": "src/index.html",
+        "main": "src/main.ts",
+        "polyfills": "src/polyfills.ts",
+        "tsConfig": "tsconfig.app.json",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "src/app/assets",
+            "output": "/assets/"
+          }
+        ]
+      }
+    }
   }
 }
